@@ -559,3 +559,39 @@ describe("liveMatch — trocas durante o pedido de tempo (jogo do Caxinas)", () 
     });
   }
 });
+
+describe("autogolo do adversário (golo nosso de 'Própria baliza')", () => {
+  it("conta no placar, sem marcador nem assistência, e não conta para nenhum atleta", async () => {
+    const { createLiveMatchState, resumeOrStart, doGoal } = await import("../src/liveMatch");
+    const { buildRows } = await import("../src/rows");
+    let s = createLiveMatchState(["a", "b"]);
+    s = { ...s, onCourt: ["a", "b"] };
+    s = resumeOrStart(s, 0);
+    s = doGoal(s, "a", "b", 10_000, "ppb");
+    const ev = s.events.at(-1)!;
+    expect(s.score.nos).toBe(1);
+    expect(ev.type).toBe("golo");
+    expect(ev.playerId).toBeNull();
+    expect(ev.assistId).toBeNull();
+    expect(typeof buildRows).toBe("function");
+  });
+
+  it("golo nosso sem marcador e sem 'Própria baliza' não é registado", async () => {
+    const { createLiveMatchState, resumeOrStart, doGoal } = await import("../src/liveMatch");
+    let s = createLiveMatchState(["a"]);
+    s = { ...s, onCourt: ["a"] };
+    s = resumeOrStart(s, 0);
+    const antes = s.events.length;
+    s = doGoal(s, null, null, 10_000, "org");
+    expect(s.events.length).toBe(antes);
+    expect(s.score.nos).toBe(0);
+  });
+
+  it("descrição: 'GOLO — autogolo do adversário'", async () => {
+    const { createEvent } = await import("../src/events");
+    const { describeEvents } = await import("../src/report");
+    const ev = createEvent("golo", null, 10_000, 1, 0, { tipo: "ppb" });
+    const d = describeEvents([ev], () => undefined);
+    expect([...d.values()].join(" ")).toContain("GOLO — autogolo do adversário");
+  });
+});

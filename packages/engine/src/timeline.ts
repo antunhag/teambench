@@ -550,7 +550,7 @@ export function buildTimelineHtml(
       goalsRows +=
         `<tr><td>${esc(half.label)}</td><td class="num">${fmtMinSec(g.sec * 1000)}</td>` +
         `<td class="${isNos ? "side-nos" : "side-adv"}">${isNos ? esc(ourLabel) : esc(matchInfo.adversario || "Adversário")}</td>` +
-        `<td>${scorer ? `#${esc(scorer.num)} ${esc(scorer.name)}` : "—"}</td>` +
+        `<td>${scorer ? `#${esc(scorer.num)} ${esc(scorer.name)}` : isNos && g.tipo === "ppb" ? "Autogolo do adversário" : "—"}</td>` +
         `<td>${assistente ? `#${esc(assistente.num)} ${esc(assistente.name)}` : "—"}</td>` +
         `<td>${esc(goalTipoLabelComDetalhe(g) ?? "—")}</td>` +
         `<td class="num">${g.zona || "—"}</td>` +

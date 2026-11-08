@@ -17,7 +17,7 @@ import {
 import type { ClockState } from "./clock";
 import { eventosEfetivos, podeAnular } from "./annul";
 import { createEvent, recomputeScoreFor } from "./events";
-import { TRANSICAO_NUMEROS_IGUALDADE_OU_DESVANTAGEM, TRANSICAO_NUMEROS_VANTAGEM } from "./goalTypes";
+import { TIPO_PROPRIA_BALIZA, TRANSICAO_NUMEROS_IGUALDADE_OU_DESVANTAGEM, TRANSICAO_NUMEROS_VANTAGEM } from "./goalTypes";
 import { isLastPeriod } from "./matchFormat";
 import type { ClockAccounting, Desfecho, EventType, MatchEvent, MatchFormat, Score, Zona3 } from "./types";
 
@@ -255,7 +255,7 @@ function settleOut(state: LiveMatchState, acc: ClockAccounting, playerId: string
 
 export function doGoal(
   state: LiveMatchState,
-  scorerId: string,
+  scorerId: string | null,
   assistId: string | null,
   nowMs: number,
   tipo?: string | null,
@@ -263,6 +263,15 @@ export function doGoal(
   transicaoNumeros?: string | null,
   transicaoBalizaDeserta?: boolean
 ): LiveMatchState {
+  // Autogolo do adversário ("Própria baliza"): sem marcador nem assistência.
+  // Qualquer outro golo nosso tem de ter marcador.
+  const autogolo = tipo === TIPO_PROPRIA_BALIZA;
+  if (autogolo) {
+    scorerId = null;
+    assistId = null;
+  } else if (!scorerId) {
+    return state;
+  }
   const atMs = matchElapsedMs(state, nowMs);
   const ev = createEvent("golo", scorerId, atMs, state.period, nowMs, {
     assistId,

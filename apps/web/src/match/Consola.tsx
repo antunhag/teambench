@@ -625,7 +625,7 @@ export function Consola({ live, roster, opponent, onViewSummary, ourLabel, sync,
           opponent={opponent}
           onClose={() => setSheet(null)}
           onConfirm={(r) => {
-            if (sheet.draft.side === "nos" && r.scorerId) {
+            if (sheet.draft.side === "nos" && (r.scorerId || r.tipo === "ppb")) {
               live.doGoal(r.scorerId, r.assistId, r.tipo, r.zona, r.transicaoNumeros, r.balizaDeserta, r.openedAtMs);
             } else if (sheet.draft.side === "adv") {
               live.doOppGoal(r.tipo, r.zona, r.transicaoNumeros, r.balizaDeserta, r.openedAtMs);

@@ -1,4 +1,5 @@
 import {
+  TIPO_PROPRIA_BALIZA,
   TIPOS_GOLO_BOLA_PARADA,
   TIPOS_GOLO_ESPECIAL,
   TIPOS_GOLO_JOGO_ABERTO,
@@ -87,6 +88,9 @@ export function GoalSheet({
   const [transicaoNumeros, setTransicaoNumeros] = useState<string | null>(null);
   const [balizaDeserta, setBalizaDeserta] = useState(false);
   const scorer = draft.scorerId ? roster.get(draft.scorerId) : undefined;
+  // Golo nosso de "Própria baliza" = autogolo do adversário: sem marcador nem
+  // assistência (o golo foi aberto a partir de um cartão, mas não conta para ele).
+  const autogolo = draft.side === "nos" && tipo === TIPO_PROPRIA_BALIZA;
 
   function pickTipo(t: string) {
     setTipo((cur) => (cur === t ? null : t));
@@ -102,17 +106,38 @@ export function GoalSheet({
 
   return (
     <Sheet
-      title={draft.side === "nos" ? `Golo — #${scorer?.num ?? ""} ${scorer?.name ?? ""}` : `Golo sofrido — ${opponent || "adversário"}`}
+      title={
+        draft.side === "nos"
+          ? autogolo
+            ? "Golo — autogolo do adversário"
+            : `Golo — #${scorer?.num ?? ""} ${scorer?.name ?? ""}`
+          : `Golo sofrido — ${opponent || "adversário"}`
+      }
       sub="Detalhes opcionais"
       onClose={onClose}
     >
       <button
         type="button"
         className="btn primary block consola-confirm"
-        onClick={() => onConfirm({ scorerId: draft.scorerId, assistId, tipo, zona, transicaoNumeros, balizaDeserta, openedAtMs: draft.openedAtMs })}
+        onClick={() =>
+          onConfirm({
+            scorerId: autogolo ? null : draft.scorerId,
+            assistId: autogolo ? null : assistId,
+            tipo,
+            zona,
+            transicaoNumeros,
+            balizaDeserta,
+            openedAtMs: draft.openedAtMs,
+          })
+        }
       >
         {draft.side === "nos" ? "Confirmar golo" : "Confirmar golo sofrido"}
       </button>
+
+      {autogolo && <p className="banner warn">Autogolo do adversário — não conta para nenhum atleta.</p>}
+      {draft.side === "nos" && !autogolo && (
+        <p className="hint" style={{ marginTop: 6 }}>Autogolo do adversário? Escolhe o tipo "Própria baliza".</p>
+      )}
 
       <p className="sub">Zona</p>
       <ZoneGrid value={zona} onPick={(z) => setZona((cur) => (cur === z ? null : z))} />
@@ -156,7 +181,7 @@ export function GoalSheet({
         </>
       )}
 
-      {draft.side === "nos" && (
+      {draft.side === "nos" && !autogolo && (
         <>
           <p className="sub">Assistência</p>
           <div className="pgrid">

@@ -69,7 +69,7 @@ export function describeEvent(e: MatchEvent, playerById: PlayerLookup, format?: 
       const tipoLbl = goloTipoLabelComDetalhe(e);
       const zonaLbl = e.zona ? `Zona ${e.zona}` : null;
       body =
-        `GOLO — ${pname}` +
+        (!e.playerId && e.tipo === "ppb" ? "GOLO — autogolo do adversário" : `GOLO — ${pname}`) +
         (assistP ? ` (assist. #${assistP.num} ${assistP.name})` : "") +
         (tipoLbl ? ` [${tipoLbl}]` : "") +
         (zonaLbl ? ` [${zonaLbl}]` : "") +

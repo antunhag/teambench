@@ -264,6 +264,8 @@ export function MatchEventEditor({ teamId, matchId, opponent, onClose, canDelete
     if (!Number.isFinite(period) || period < 1) return false;
     switch (newType) {
       case "golo":
+        // "Própria baliza" num golo nosso = autogolo do adversário, sem marcador.
+        return newTipo === "ppb" || !!newPlayerId;
       case "cartao_amarelo":
       case "cartao_vermelho":
       case "falta":
@@ -298,8 +300,9 @@ export function MatchEventEditor({ teamId, matchId, opponent, onClose, canDelete
     const period = parseInt(newPeriod, 10);
     if (ms == null || !newEventValid()) return;
     const extra: Partial<engine.MatchEvent> = {};
+    const autogoloNovo = newType === "golo" && newTipo === "ppb";
     if (newType === "golo") {
-      extra.assistId = newAssistId;
+      extra.assistId = autogoloNovo ? null : newAssistId;
       extra.tipo = newTipo;
       extra.zona = newZona;
       extra.transicaoNumeros = newTipo === "trs" ? newTransicaoNumeros : null;
@@ -327,7 +330,7 @@ export function MatchEventEditor({ teamId, matchId, opponent, onClose, canDelete
     if (newType === "perda" || newType === "recuperacao") extra.zona3 = newZona3 as engine.Zona3;
     if (["remate", "remate_adv", "defesa", "saida", "falta", "falta_sofrida", "cartao_amarelo", "cartao_vermelho"].includes(newType) && newZona)
       extra.zona = newZona;
-    const ev = engine.createEvent(newType, newPlayerId, ms, period, Date.now(), extra);
+    const ev = engine.createEvent(newType, autogoloNovo ? null : newPlayerId, ms, period, Date.now(), extra);
     setAddStatus("saving");
     const { error } = await supabase.from("match_events").insert({
       client_event_id: ev.clientEventId,
@@ -485,14 +488,16 @@ export function MatchEventEditor({ teamId, matchId, opponent, onClose, canDelete
     const min = Math.floor(ms / 60000);
     const sec = Math.floor((ms % 60000) / 1000);
     const rowType = (row.payload as { type?: string }).type;
+    // Golo nosso de "Própria baliza" = autogolo do adversário: sem marcador nem assistência.
+    const autogolo = rowType === "golo" && draft.tipo === "ppb";
     const payload = {
       ...row.payload,
       ms,
       min,
       sec,
       period,
-      playerId: draft.playerId,
-      assistId: draft.assistId,
+      playerId: autogolo ? null : draft.playerId,
+      assistId: autogolo ? null : draft.assistId,
       outId: draft.outId,
       tipo: draft.tipo,
       zona: draft.zona,
@@ -517,7 +522,7 @@ export function MatchEventEditor({ teamId, matchId, opponent, onClose, canDelete
     // (ver deleteRow, mesmo problema).
     const { data, error } = await supabase
       .from("match_events")
-      .update({ ms, min, sec, period, player_id: draft.playerId, payload })
+      .update({ ms, min, sec, period, player_id: autogolo ? null : draft.playerId, payload })
       .eq("id", row.id)
       .select("id");
     setSavingId(null);

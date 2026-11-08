@@ -4,6 +4,7 @@ import {
   TIPOS_GOLO_BOLA_PARADA,
   TIPOS_GOLO_ESPECIAL,
   TIPOS_GOLO_JOGO_ABERTO,
+  TIPO_PROPRIA_BALIZA,
   timeoutUsedInPeriod,
   TRANSICAO_NUMEROS_IGUALDADE_OU_DESVANTAGEM,
   TRANSICAO_NUMEROS_VANTAGEM,
@@ -104,6 +105,11 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
       else updateGoloForm({ tipo: null });
       return;
     }
+    // Golo nosso de "Própria baliza" = autogolo do adversário: sem marcador nem assistência.
+    if (goloForm.side === "nos" && t === TIPO_PROPRIA_BALIZA) {
+      updateGoloForm({ tipo: t, transicaoNumeros: null, balizaDeserta: false, scorerId: null, assistId: null });
+      return;
+    }
     updateGoloForm({ tipo: t, transicaoNumeros: null, balizaDeserta: false });
     if (t === "trs") setShowTransicaoModal(true);
   }
@@ -112,6 +118,8 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
     if (!goloForm) return;
     const deselecting = goloForm.scorerId === id;
     updateGoloForm({
+      // Escolher um marcador desfaz "Própria baliza" (autogolo do adversário não tem marcador).
+      ...(!deselecting && goloForm.tipo === TIPO_PROPRIA_BALIZA ? { tipo: null } : {}),
       scorerId: deselecting ? null : id,
       // Ninguém dá assistência a si mesmo — trocar o marcador pro mesmo atleta da assistência a limpa.
       assistId: !deselecting && goloForm.assistId === id ? null : goloForm.assistId,
@@ -131,7 +139,7 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
   function confirmGolo() {
     if (!goloForm) return;
     if (goloForm.side === "nos") {
-      if (!goloForm.scorerId) return;
+      if (!goloForm.scorerId && goloForm.tipo !== TIPO_PROPRIA_BALIZA) return;
       live.doGoal(
         goloForm.scorerId,
         goloForm.assistId,
@@ -547,7 +555,13 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
         >
           {goloForm.side === "nos" && (
             <>
-              <p className="sub" style={{ marginTop: 0 }}>Quem marcou?</p>
+              <p className="sub" style={{ marginTop: 0 }}>
+                Quem marcou?{" "}
+                <span className="hint">(autogolo do adversário: escolhe o tipo "Própria baliza", sem marcador)</span>
+              </p>
+              {goloForm.tipo === TIPO_PROPRIA_BALIZA && (
+                <p className="banner warn" style={{ margin: "4px 0 8px" }}>Autogolo do adversário — não conta para nenhum atleta.</p>
+              )}
               <div className="pgrid">
                 {onCourt.map((p) => (
                   <PlayerChip
@@ -644,7 +658,7 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
           <button
             type="button"
             className="btn primary block"
-            disabled={goloForm.side === "nos" && !goloForm.scorerId}
+            disabled={goloForm.side === "nos" && !goloForm.scorerId && goloForm.tipo !== TIPO_PROPRIA_BALIZA}
             onClick={confirmGolo}
             style={{ marginTop: 14 }}
           >

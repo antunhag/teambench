@@ -29,6 +29,17 @@ export const TIPOS_GOLO_ESPECIAL: GoalType[] = [
 
 export const TIPOS_GOLO: GoalType[] = [...TIPOS_GOLO_JOGO_ABERTO, ...TIPOS_GOLO_BOLA_PARADA, ...TIPOS_GOLO_ESPECIAL];
 
+/**
+ * "Própria baliza": num golo NOSSO é sempre autogolo do adversário — sem
+ * marcador nem assistência (não conta para nenhum atleta, só no placar). Num
+ * golo sofrido é autogolo nosso (como sempre foi).
+ */
+export const TIPO_PROPRIA_BALIZA = "ppb";
+
+export function isAutogoloAdversario(e: { type: string; tipo?: string | null }): boolean {
+  return e.type === "golo" && e.tipo === TIPO_PROPRIA_BALIZA;
+}
+
 export function tipoGoloLabel(id: string | null | undefined): string | null {
   const t = TIPOS_GOLO.find((x) => x.id === id);
   return t ? t.label : null;

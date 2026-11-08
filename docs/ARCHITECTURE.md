@@ -186,6 +186,15 @@ efetivo (o que fica a quem jogou a parte toda). Pedidos de tempo acima de 1:00 (
 por baixo do título de cada parte). Só leitura — a regra de minutos não muda: desconta a
 duração real do pedido de tempo.
 
+### Autogolo do adversário (2026-11-08)
+
+Num golo **nosso**, o tipo "Própria baliza" (`ppb`, `TIPO_PROPRIA_BALIZA` em
+`goalTypes.ts`) significa sempre autogolo do adversário: o evento `golo` fica sem
+`playerId` nem `assistId`, conta no placar e não conta para nenhum atleta. `doGoal`
+força isto e recusa um golo nosso sem marcador de outro tipo. A janela do golo (Jogo ao
+vivo e Consola) e a Registo aplicam a mesma regra. A descrição e a Timeline mostram
+"autogolo do adversário". Num golo sofrido, "Própria baliza" continua a ser autogolo nosso.
+
 ### Fila de sincronização e lances recusados (specs/010-fila-recusados/)
 
 Cada lance entra no estado local e numa fila por conta (`apps/web/src/sync/outbox.ts`,

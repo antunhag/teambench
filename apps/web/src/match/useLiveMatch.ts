@@ -610,7 +610,7 @@ export function useLiveMatch(matchId: string, teamId: string, ownerId: string, f
     // fim atrasaria o tempo gravado do golo pelo tanto que isso demorou.
     // Sem o parâmetro, cai em now() como antes (demais ações, de um toque só).
     doGoal: (
-      scorerId: string,
+      scorerId: string | null,
       assistId: string | null,
       tipo?: string | null,
       zona?: number | null,
