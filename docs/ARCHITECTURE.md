@@ -186,6 +186,23 @@ efetivo (o que fica a quem jogou a parte toda). Pedidos de tempo acima de 1:00 (
 por baixo do título de cada parte). Só leitura — a regra de minutos não muda: desconta a
 duração real do pedido de tempo.
 
+### Versão da app e aviso de atualização (2026-12-29)
+
+A PWA usa `registerType: "prompt"` (`vite.config.ts`): nunca troca de versão sozinha.
+Cada build embute o commit curto (`__APP_VERSION__`, de `GITHUB_SHA` ou do git) e publica
+`version.json` ao lado, fora do precache do service worker. `useAppUpdate.ts` só mostra
+"Nova versão disponível" quando `version.json` difere da versão a correr
+(`haVersaoNova`, `appVersion.ts`). Achado real: no iPhone, uma cópia do service worker
+ficava "à espera" para sempre e o aviso voltava sem nenhuma publicação nova. Com a mesma
+versão, essa cópia é aplicada em silêncio, sem recarregar. Com um jogo ao vivo a decorrer
+(`liveActivity.ts`, ligado pelo `useLiveMatch`), o aviso fica escondido. A versão aparece
+no rodapé e nas definições da Consola.
+
+**Registo por vídeo retirado (2026-12-29):** o botão "🎬 Registar com vídeo" (modo
+manual) saiu do Jogo ao vivo. O motor mantém o modo (`manualResumeOrStart`), e um aparelho
+que ainda esteja nesse modo continua a ver "Voltar ao tempo real". Lances em falta
+acrescentam-se na Registo.
+
 ### Autogolo do adversário (2026-11-08)
 
 Num golo **nosso**, o tipo "Própria baliza" (`ppb`, `TIPO_PROPRIA_BALIZA` em
@@ -369,7 +386,7 @@ transições, cada uma a partir de um sinal puro calculado no motor
 
 - `start_live_match` (migração `0020`) — `scheduled` → `live`, chamado
   quando `state.started` fica verdadeiro (só depois de "Iniciar Parte 1"
-  ou "Registar com vídeo" de verdade, nunca só por abrir a tela).
+  ou "Registar com vídeo" — este último retirado da interface em 2026-12-29 —, nunca só por abrir a tela).
 - `finish_live_match` (migração `0019`) — `live` → `finished`, chamado
   quando `state.finished` fica verdadeiro (as duas partes terminaram).
 

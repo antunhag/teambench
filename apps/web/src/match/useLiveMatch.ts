@@ -1,6 +1,7 @@
 import * as engine from "@teambench/engine";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { enqueue, peekAll, peekQuarantine, peekRejected, removeByClientEventIds } from "../sync/outbox";
+import { setLiveActive } from "../liveActivity";
 import { supabase } from "../supabaseClient";
 import { PRAZO_ZONA_MS, resolvePending, startPending, type Pending, type Trigger } from "./consola/deferredEnqueue";
 import { useRotationPlan } from "./useRotationPlan";
@@ -117,6 +118,12 @@ export function useLiveMatch(matchId: string, teamId: string, ownerId: string, f
   // abaixo usa sempre o mais recente, nunca o capturado no arranque.
   const formatRef = useRef(format);
   formatRef.current = format;
+  // Jogo ao vivo a decorrer neste ecrã: o aviso de versão nova fica escondido
+  // (useAppUpdate.ts) — nada de avisos nem recarregamentos a meio do jogo.
+  useEffect(() => {
+    setLiveActive(state.started && !state.finished);
+    return () => setLiveActive(false);
+  }, [state.started, state.finished]);
   useEffect(() => {
     let cancelled = false;
     async function checkRemote() {

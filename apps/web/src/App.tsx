@@ -14,6 +14,7 @@ import { TeamMembers } from "./team/TeamMembers";
 import { useClubLabel } from "./team/useClubLabel";
 import { useCurrentClub } from "./team/useCurrentClub";
 import { useUserTeams } from "./team/useUserTeams";
+import { APP_VERSION } from "./appVersion";
 import { RejectedNotice } from "./sync/RejectedNotice";
 import { useOutboxSync } from "./sync/useOutboxSync";
 import { useAppUpdate } from "./useAppUpdate";
@@ -57,6 +58,7 @@ export function App() {
         </div>
       )}
       <AppBody session={session} />
+      <p className="hint" style={{ textAlign: "center", opacity: 0.6, margin: "24px 0 12px" }}>Teambench · versão {APP_VERSION}</p>
     </>
   );
 }

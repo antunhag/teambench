@@ -266,9 +266,6 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
                 <button type="button" className="clock-btn" onClick={() => live.resumeOrStart()}>
                   Iniciar Parte {state.period}
                 </button>
-                <button type="button" className="btn sm ghost" onClick={() => live.manualResumeOrStart()}>
-                  🎬 Registar com vídeo
-                </button>
               </div>
             )}
           </div>
@@ -425,8 +422,7 @@ export function LiveMatch({ live, roster, opponent, onViewSummary, ourLabel }: P
           {preKickoff
             ? `Ainda ajustando o cinco inicial (${state.onCourt.length}/5) — toca nos jogadores pra adicionar/remover. Toca em "Iniciar Parte ${state.period}" quando o jogo começar de verdade.`
             : `Ajuste as substituições se precisar e toca em "Iniciar Parte ${state.period}" para recomeçar o relógio.`}{" "}
-          Se for reconstruir esta parte depois (vendo o vídeo, ou por não ter conseguido registar ao vivo), usa
-          "🎬 Registar com vídeo" — dá pra controlar o tempo à mão em vez do relógio real.
+          Lances que ficaram por registar acrescentam-se depois na Registo.
         </p>
       ) : (
         !state.finished && (

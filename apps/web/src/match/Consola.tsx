@@ -24,6 +24,7 @@ import {
   type Zona3,
 } from "@teambench/engine";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { APP_VERSION } from "../appVersion";
 import { RejectedNotice } from "../sync/RejectedNotice";
 import type { useOutboxSync } from "../sync/useOutboxSync";
 import { isGoalkeeper } from "../team/positions";
@@ -790,6 +791,7 @@ export function Consola({ live, roster, opponent, onViewSummary, ourLabel, sync,
 
       {sheet?.kind === "settings" && (
         <Sheet title="Definições da Consola" onClose={() => setSheet(null)}>
+          <p className="hint" style={{ marginTop: 0 }}>Teambench · versão {APP_VERSION}</p>
           {!phone && (
             <div className="actiongrid" style={{ marginTop: 0 }}>
               <button type="button" className="abtn" onClick={() => setSheet({ kind: "summary" })}>

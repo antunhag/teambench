@@ -1,9 +1,39 @@
+import { execSync } from "node:child_process";
 import preact from "@preact/preset-vite";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Identificador da versão publicada (commit curto). No GitHub Actions vem de
+// GITHUB_SHA; localmente do git; sem nenhum dos dois, "dev". Vai embutido na
+// app (__APP_VERSION__) e num version.json servido ao lado — o aviso de
+// "Nova versão" só aparece quando os dois diferem (ver useAppUpdate.ts).
+function buildVersion(): string {
+  const sha = process.env.GITHUB_SHA;
+  if (sha) return sha.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || "dev";
+  } catch {
+    return "dev";
+  }
+}
+const APP_VERSION = buildVersion();
+
+// version.json NÃO entra no precache do service worker (globPatterns abaixo
+// não inclui .json): é sempre pedido à rede, para dizer a versão publicada de facto.
+function versionJson(): Plugin {
+  return {
+    name: "teambench-version-json",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: APP_VERSION }) });
+    },
+  };
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   plugins: [
+    versionJson(),
     preact(),
     // Cobertura offline do "app shell" (HTML/JS/CSS) — sem isto, o teambench
     // não abre de todo sem rede, mesmo já tendo sido carregado antes: ao
